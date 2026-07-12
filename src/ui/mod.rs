@@ -27,6 +27,37 @@ impl UIManager {
             Self::create_memory_page(),
         ];
 
+        for info in sysinfo::get_smart_info(config) {
+            let status_label = match info.status {
+                sysinfo::smart::SmartStatus::Pass => "OK",
+                sysinfo::smart::SmartStatus::Fail => "BAD",
+                sysinfo::smart::SmartStatus::Unknown => "?",
+            };
+
+            let temp_str = info
+                .temp_c
+                .map(|t| format!("{}C", t))
+                .unwrap_or_default();
+
+            let row0 = if temp_str.is_empty() {
+                format!("{} {}", info.device, status_label)
+            } else {
+                format!("{} {} {}", info.device, status_label, temp_str)
+            };
+
+            let r_str = info.reallocated.map(|v| format!("R:{}", v));
+            let p_str = info.pending.map(|v| format!("P:{}", v));
+
+            let row1 = match (r_str, p_str) {
+                (Some(r), Some(p)) => format!("{} {}", r, p),
+                (Some(r), None) => r,
+                (None, Some(p)) => p,
+                (None, None) => String::new(),
+            };
+
+            pages.push(PageInfo::new(&row0, &row1));
+        }
+
         for (mount, usage) in sysinfo::get_disk_usage(config) {
             let row0 = format!("Usage {}", mount);
             let row1 = format!("{:.0}%", usage);

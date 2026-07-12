@@ -40,6 +40,12 @@ if [ ! -f "$CONFIG_DST" ]; then
 eth*
 enp*
 bond*
+
+# Uncomment and list your physical disks for SMART monitoring:
+# Requires: apk add smartmontools
+#[smart]
+#/dev/sda
+#/dev/sdb
 EOF
     echo "  Config installed: $CONFIG_DST"
 fi

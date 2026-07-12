@@ -35,8 +35,9 @@ Run as root on your QNAP device:
 1. Hostname | Load average (5m)
 2. Last boot time
 3. Memory usage % | Swap usage %
-4. Disk mount points with usage %
-5. Network interface IPs (IPv4 only)
+4. Disk health (SMART) — per disk, if configured
+5. Disk mount points with usage %
+6. Network interface IPs (IPv4 only)
 
 ## Configuration
 
@@ -48,21 +49,20 @@ sensible defaults are used.
 ```
 # Comments start with #
 # Empty lines are ignored
-# Sections are [filesystem] and [network]
+# Sections are [filesystem], [network], and [smart]
 
 [filesystem]
 /dev/sd*
 /dev/md*
 
 [network]
-
-[network]
-/dev/md*
-
-[network]
 eth*
 enp*
 bond*
+
+[smart]
+/dev/sda
+/dev/sdb
 ```
 
 Each line under a section is a device, interface, or mountpoint pattern.
@@ -71,6 +71,8 @@ Each line under a section is a device, interface, or mountpoint pattern.
 - In the `[filesystem]` section, each pattern is matched against **both** the device path
   and the mountpoint. So `/` matches the root filesystem, `/mnt*` matches all mounts
   under `/mnt`, and `/dev/sd*` matches all SCSI/SATA disk devices.
+- In the `[smart]` section, each line is a full device path (no globbing).
+  These must be exact paths like `/dev/sda`.
 
 If a section is present in the config file, its patterns **replace** the defaults
 for that section. Omitted sections keep their built-in defaults.
@@ -79,6 +81,19 @@ for that section. Omitted sections keep their built-in defaults.
 
 Filesystem: `/dev/sd*`, `/dev/md*`
 Network: `eth*`, `enp*`, `bond*`
+Smart: none (disabled unless configured)
+
+### SMART display format
+
+Each configured disk appears as a page:
+
+```
+sda OK 34C         ← device, health, temperature
+R:5  P:0           ← reallocated and pending sectors
+```
+
+If `smartctl` is not installed or a disk does not support SMART, it is silently
+skipped. Install with: `apk add smartmontools`
 
 ## Installation on Alpine Linux
 

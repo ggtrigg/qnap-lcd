@@ -5,6 +5,7 @@ const CONFIG_PATH: &str = "/etc/qnap-lcd.conf";
 pub struct Config {
     filesystem: Vec<String>,
     network: Vec<String>,
+    smart: Vec<String>,
 }
 
 impl Config {
@@ -20,6 +21,7 @@ impl Config {
     fn parse(content: &str) -> Self {
         let mut filesystem: Vec<String> = Vec::new();
         let mut network: Vec<String> = Vec::new();
+        let mut smart: Vec<String> = Vec::new();
         let mut current_section: Option<&str> = None;
 
         for line in content.lines() {
@@ -37,6 +39,7 @@ impl Config {
             match current_section {
                 Some("filesystem") => filesystem.push(line.to_string()),
                 Some("network") => network.push(line.to_string()),
+                Some("smart") => smart.push(line.to_string()),
                 _ => {}
             }
         }
@@ -48,13 +51,14 @@ impl Config {
             network = default_network_patterns();
         }
 
-        Config { filesystem, network }
+        Config { filesystem, network, smart }
     }
 
     pub fn defaults() -> Self {
         Config {
             filesystem: default_filesystem_patterns(),
             network: default_network_patterns(),
+            smart: Vec::new(),
         }
     }
 
@@ -64,6 +68,10 @@ impl Config {
 
     pub fn network(&self) -> &[String] {
         &self.network
+    }
+
+    pub fn smart(&self) -> &[String] {
+        &self.smart
     }
 
 }
