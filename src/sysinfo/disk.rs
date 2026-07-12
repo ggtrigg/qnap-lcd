@@ -3,7 +3,7 @@ use std::fs;
 use std::os::unix::ffi::OsStrExt;
 use std::path::Path;
 
-pub fn get_disk_usage() -> Vec<(String, f64)> {
+pub fn get_disk_usage(patterns: &[String]) -> Vec<(String, f64)> {
     fs::read_to_string("/proc/mounts")
         .ok()
         .map(|s| {
@@ -17,7 +17,7 @@ pub fn get_disk_usage() -> Vec<(String, f64)> {
                     let device = parts[0];
                     let mountpoint = parts[1];
 
-                    if !is_real_device(device) {
+                    if !matches_any(device, patterns) && !matches_any(mountpoint, patterns) {
                         return None;
                     }
 
@@ -27,6 +27,18 @@ pub fn get_disk_usage() -> Vec<(String, f64)> {
                 .collect()
         })
         .unwrap_or_default()
+}
+
+fn matches_any(name: &str, patterns: &[String]) -> bool {
+    patterns
+        .iter()
+        .any(|p| {
+            if let Some(prefix) = p.strip_suffix('*') {
+                name.starts_with(prefix)
+            } else {
+                name == p
+            }
+        })
 }
 
 fn filesystem_usage(mountpoint: &str) -> Option<f64> {
@@ -45,10 +57,4 @@ fn filesystem_usage(mountpoint: &str) -> Option<f64> {
     } else {
         None
     }
-}
-
-fn is_real_device(device: &str) -> bool {
-    device.starts_with("/dev/sd")
-        || device.starts_with("/dev/md")
-        || device.starts_with("/dev/mmcblk")
 }

@@ -7,6 +7,7 @@ BINARY_SRC="$SCRIPT_DIR/../target/i586-unknown-linux-musl/release/qnap-lcd"
 BINARY_DST="/usr/local/bin/qnap-lcd"
 INIT_SRC="$SCRIPT_DIR/qnap-lcd.openrc"
 INIT_DST="/etc/init.d/qnap-lcd"
+CONFIG_DST="/etc/qnap-lcd.conf"
 
 echo "Installing qnap-lcd..."
 
@@ -22,6 +23,26 @@ echo "  Binary installed: $BINARY_DST"
 cp "$INIT_SRC" "$INIT_DST"
 chmod +x "$INIT_DST"
 echo "  Init script installed: $INIT_DST"
+
+if [ ! -f "$CONFIG_DST" ]; then
+    cat > "$CONFIG_DST" << 'EOF'
+# qnap-lcd configuration
+# Lines starting with # are comments.
+# Each non-comment line under a [section] is a pattern.
+# Patterns ending with * match by prefix; otherwise exact match.
+# Patterns in [filesystem] match against BOTH device paths and mountpoints.
+
+[filesystem]
+/dev/sd*
+/dev/md*
+
+[network]
+eth*
+enp*
+bond*
+EOF
+    echo "  Config installed: $CONFIG_DST"
+fi
 
 rc-update add qnap-lcd default
 rc-service qnap-lcd start

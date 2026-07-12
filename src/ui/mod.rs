@@ -1,4 +1,4 @@
-use crate::sysinfo;
+use crate::{config::Config, sysinfo};
 
 pub struct PageInfo {
     pub row0: String,
@@ -20,24 +20,27 @@ pub struct UIManager {
 }
 
 impl UIManager {
-    pub fn new() -> Self {
+    pub fn with_config(config: &Config) -> Self {
         let mut pages = vec![
             Self::create_hostname_page(),
             Self::create_boot_time_page(),
             Self::create_memory_page(),
         ];
-        
-        for (mount, usage) in sysinfo::get_disk_usage() {
+
+        for (mount, usage) in sysinfo::get_disk_usage(config) {
             let row0 = format!("Usage {}", mount);
             let row1 = format!("{:.0}%", usage);
             pages.push(PageInfo::new(&row0, &row1));
         }
-        
-        for (iface, ip) in sysinfo::get_network_info() {
+
+        for (iface, ip) in sysinfo::get_network_info(config) {
             pages.push(PageInfo::new(&iface, &ip));
         }
-        
-        UIManager { pages, current_index: 0 }
+
+        UIManager {
+            pages,
+            current_index: 0,
+        }
     }
 
     fn create_hostname_page() -> PageInfo {
@@ -53,7 +56,10 @@ impl UIManager {
 
     fn create_memory_page() -> PageInfo {
         let (ram_pct, swap_pct) = sysinfo::get_memory_usage();
-        PageInfo::new(&format!("Mem: {:.0}%", ram_pct), &format!("Swap: {:.0}%", swap_pct))
+        PageInfo::new(
+            &format!("Mem: {:.0}%", ram_pct),
+            &format!("Swap: {:.0}%", swap_pct),
+        )
     }
 
     pub fn current_page(&self) -> (&str, &str) {

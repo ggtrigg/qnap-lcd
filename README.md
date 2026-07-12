@@ -38,6 +38,48 @@ Run as root on your QNAP device:
 4. Disk mount points with usage %
 5. Network interface IPs (IPv4 only)
 
+## Configuration
+
+`qnap-lcd` reads `/etc/qnap-lcd.conf` on startup. If the file does not exist,
+sensible defaults are used.
+
+### Format
+
+```
+# Comments start with #
+# Empty lines are ignored
+# Sections are [filesystem] and [network]
+
+[filesystem]
+/dev/sd*
+/dev/md*
+
+[network]
+
+[network]
+/dev/md*
+
+[network]
+eth*
+enp*
+bond*
+```
+
+Each line under a section is a device, interface, or mountpoint pattern.
+- Patterns ending with `*` match by prefix: `/dev/sd*` matches `/dev/sda1`, `/dev/sdb`, etc.
+- Patterns without `*` are exact matches: `eth0` matches only `eth0`.
+- In the `[filesystem]` section, each pattern is matched against **both** the device path
+  and the mountpoint. So `/` matches the root filesystem, `/mnt*` matches all mounts
+  under `/mnt`, and `/dev/sd*` matches all SCSI/SATA disk devices.
+
+If a section is present in the config file, its patterns **replace** the defaults
+for that section. Omitted sections keep their built-in defaults.
+
+### Built-in defaults
+
+Filesystem: `/dev/sd*`, `/dev/md*`
+Network: `eth*`, `enp*`, `bond*`
+
 ## Installation on Alpine Linux
 
 ```bash
@@ -47,6 +89,7 @@ chmod +x scripts/install.sh
 
 This will:
 - Copy the binary to `/usr/local/bin/qnap-lcd`
+- Install a default config file to `/etc/qnap-lcd.conf`
 - Install the OpenRC init script to `/etc/init.d/qnap-lcd`
 - Enable the service at boot via `rc-update add qnap-lcd default`
 - Start the service immediately
