@@ -2,6 +2,8 @@
 
 Rust application to display system information on QNAP LCD displays.
 
+<img width="1096" height="auto" alt="IMG_20260712_160342585" src="https://github.com/user-attachments/assets/58ed42e2-0e6a-4db2-8402-8be2fcccfbb4" />
+
 ## Requirements
 
 - QNAP device with LCD support (TS-453, TS-459, TVS-872X, etc.)
