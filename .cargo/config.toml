@@ -1,0 +1,4 @@
+[target.i586-unknown-linux-musl]
+rustflags = [
+  "-C", "relocation-model=pic",
+]

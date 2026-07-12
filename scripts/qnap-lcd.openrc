@@ -1,0 +1,21 @@
+#!/sbin/openrc-run
+
+description="QNAP LCD system information display"
+
+command="/usr/local/bin/qnap-lcd"
+command_user="root"
+pidfile="/run/${RC_SVCNAME}.pid"
+command_background=true
+
+depend() {
+    need localmount
+    after bootmisc
+}
+
+start_pre() {
+    if [ ! -c /dev/ttyS1 ]; then
+        eerror "Serial device /dev/ttyS1 not found"
+        return 1
+    fi
+    checkpath -f -m 0644 -o root:root "$pidfile"
+}

@@ -1,0 +1,17 @@
+[package]
+name = "qnap-lcd"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+serialport = "4.2"
+chrono = { version = "0.4", default-features=false, features = ["std"] }
+libc = "0.2"
+
+[profile.release]
+opt-level = 's'
+lto = true
+
+[[bin]]
+name = "qnap-lcd"
+path = "src/main.rs"
